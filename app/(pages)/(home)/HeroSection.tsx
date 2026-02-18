@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Container, Button, Heading } from "@/Components/ui";
 import { useRouter } from "next/navigation";
@@ -14,24 +14,48 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 
+type ResumeItem = {
+  id: string;
+  title: string;
+  url: string;
+  isActive: boolean;
+};
+
 export default function HeroSection() {
   const router = useRouter();
-  const [resumeDownloading, setResumeDownloading] = useState(false)
+  const [resumeDownloading, setResumeDownloading] = useState(false);
   const defaultResumeUrl = "/Ashok_Bhaargaw_Resume.pdf";
   const [resumeUrl, setResumeUrl] = useState(defaultResumeUrl);
 
   useEffect(() => {
-    const active = localStorage.getItem("active_resume_url");
-    if (active) {
-      setResumeUrl(active);
-    }
+    const fetchActiveResume = async () => {
+      try {
+        const response = await fetch("/api/resume", { cache: "no-store" });
+        if (!response.ok) {
+          return;
+        }
+
+        const resumes = (await response.json()) as ResumeItem[];
+        if (!Array.isArray(resumes) || resumes.length === 0) {
+          return;
+        }
+
+        const activeResume = resumes.find((resume) => resume.isActive) || resumes[0];
+        if (activeResume?.url) {
+          setResumeUrl(activeResume.url);
+        }
+      } catch (error) {
+        console.error("Failed to load active resume", error);
+      }
+    };
+
+    void fetchActiveResume();
   }, []);
 
-  // Add this function above the return
   const handleDownload = async () => {
     if (!resumeUrl) return;
     try {
-      setResumeDownloading(true)
+      setResumeDownloading(true);
       const response = await fetch(resumeUrl);
       if (!response.ok) {
         throw new Error(`Failed to fetch PDF: ${response.status}`);
@@ -51,7 +75,7 @@ export default function HeroSection() {
       console.error("Download failed:", err);
       window.open(resumeUrl, "_blank");
     } finally {
-      setResumeDownloading(false)
+      setResumeDownloading(false);
     }
   };
 
@@ -62,17 +86,15 @@ export default function HeroSection() {
       href: "https://linkedin.com/in/ashokbhaargaw",
       label: "LinkedIn",
     },
-    { icon: Mail, href: "mailto:ashokbhaargaw@gmail.com", label: "Email" }, // Placeholder, can be updated by user
+    { icon: Mail, href: "mailto:ashokbhaargaw@gmail.com", label: "Email" },
   ];
 
   return (
     <div className="relative overflow-hidden">
-      {/* Background Gradients */}
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[100px] -z-10 animate-pulse" />
       <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-secondary/10 rounded-full blur-[100px] -z-10" />
       <Container>
         <section className="flex flex-col-reverse mt-10 md:mt-0 md:flex-row items-center justify-center md:justify-between gap-12 pt-20">
-          {/* Left Content */}
           <div className="w-full md:w-1/2 text-center md:text-left z-10 animate-fade-in-up">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border-soft mb-6 w-fit mx-auto md:mx-0">
               <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
@@ -93,7 +115,7 @@ export default function HeroSection() {
 
             <p className="text-muted-foreground text-lg sm:text-xl leading-relaxed max-w-2xl mx-auto md:mx-0 mb-8">
               <span className="text-foreground font-semibold">
-                Full Stack Developer {" "}
+                Full Stack Developer{" "}
               </span>
               focused on building scalable and{" "}
               <span className="text-foreground font-semibold">
@@ -111,9 +133,7 @@ export default function HeroSection() {
                 clean architecture
               </span>
               ,{" "}
-              <span className="text-foreground font-semibold">
-                API design
-              </span>
+              <span className="text-foreground font-semibold">API design</span>
               , and{" "}
               <span className="text-foreground font-semibold">
                 end-to-end development
@@ -140,7 +160,6 @@ export default function HeroSection() {
               </Button>
             </div>
 
-            {/* Social Links */}
             <div className="flex items-center justify-center md:justify-start gap-6">
               {socialLinks.map((social, index) => (
                 <a
@@ -157,10 +176,8 @@ export default function HeroSection() {
             </div>
           </div>
 
-          {/* Right Content - Visual Profile Card */}
           <div className="w-full md:w-1/2 flex justify-center md:justify-end z-10">
             <div className="relative w-full max-w-md aspect-square md:aspect-auto md:h-125 flex items-center justify-center">
-              {/* Decorative Floating Elements */}
               <div
                 className="absolute top-10 left-0 p-3 bg-card/80 backdrop-blur-md border border-border rounded-xl shadow-xl animate-float"
                 style={{ animationDelay: "0s" }}
@@ -180,11 +197,9 @@ export default function HeroSection() {
                 <Cpu className="text-success" size={28} />
               </div>
 
-              {/* Main Profile Card Placeholder */}
               <div className="relative w-72 min-h-80 sm:w-80 sm:h-96 rounded-2xl bg-linear-to-b from-border-soft to-card border border-border flex flex-col items-center justify-center p-3 py-6 md:p-6 text-center shadow-2xl card-glow transform rotate-3 hover:rotate-0 transition-transform duration-500">
                 <div className="w-32 h-32 rounded-full bg-linear-to-tr from-primary to-secondary mb-4 p-1">
                   <div className="w-full h-full rounded-full bg-background flex items-center justify-center overflow-hidden">
-                    {/* Placeholder for Image */}
                     <div className="relative w-32 h-32">
                       <Image
                         src="/ashok.jpg"
@@ -195,9 +210,7 @@ export default function HeroSection() {
                     </div>
                   </div>
                 </div>
-                <p className="text-muted-foreground text-sm">
-                  Full Stack Developer
-                </p>
+                <p className="text-muted-foreground text-sm">Full Stack Developer</p>
                 <h1 className="text-2xl my-1 font-bold text-foreground">
                   Ashok Bhaargaw
                 </h1>
@@ -228,3 +241,4 @@ export default function HeroSection() {
     </div>
   );
 }
+
