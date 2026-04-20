@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { signOut } from "next-auth/react";
 import {
   LayoutDashboard,
   FolderKanban,
@@ -10,6 +11,7 @@ import {
   User,
   MessageSquare,
   FileSliders,
+  LogOut,
 } from "lucide-react";
 import { BiLeftArrow } from "react-icons/bi";
 
@@ -44,7 +46,7 @@ export function Sidebar({ navItems }: Props) {
   const pathname = usePathname();
   return (
     <aside className="hidden md:flex fixed left-0 top-0 h-screen w-64 bg-slate-900/90 border-r border-slate-800">
-      <div className="w-full px-6 py-4">
+      <div className="w-full h-full px-6 py-4 flex flex-col">
         <Link
           href="/"
           className="flex items-center gap-2 text-xs text-slate-400 uppercase mb-6"
@@ -76,6 +78,15 @@ export function Sidebar({ navItems }: Props) {
             );
           })}
         </nav>
+
+        <button
+          type="button"
+          onClick={() => signOut({ callbackUrl: "/login" })}
+          className="mt-auto mb-2 flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-red-500/15 hover:text-red-300 transition"
+        >
+          <LogOut className="w-5 h-5" />
+          <span className="text-sm font-medium">Logout</span>
+        </button>
       </div>
     </aside>
   );
